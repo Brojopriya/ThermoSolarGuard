@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ "About" if page == "about" else "History" if page == "history" else "Compare" if page == "compare" else "Analyze" }} · PV Fault Analyzer</title>
+<link rel="stylesheet" href="/static/style.css?v=3"></head>
+<body data-page="{{ page }}">
+<main>
+  <header class="app-header">
+    <div><p class="brand-kicker">SOLAR DIAGNOSTICS</p><h1>PV Fault Analyzer</h1><p class="subtitle">Thermal intelligence for faster panel decisions</p></div>
+    <nav class="main-nav">
+      <a class="{{ 'active' if page == 'analyze' else '' }}" href="/">Analyzer</a>
+      <a class="{{ 'active' if page == 'history' else '' }}" href="/history">History</a>
+      <a class="{{ 'active' if page == 'compare' else '' }}" href="/compare">Compare</a>
+      <a class="{{ 'active' if page == 'about' else '' }}" href="/about">About</a>
+    </nav>
+  </header>
+
+  {% if page == "analyze" %}
+  <section class="hero-panel"><div><p class="eyebrow">IMAGE-FIRST INSPECTION</p><h2>Find PV faults in seconds.</h2><p>Upload a thermal image to identify the panel status, affected locations, and virtual cell addresses.</p></div><div class="hero-orb">◎</div></section>
+  <section class="card analyzer-card">
+    <div class="section-heading"><div><p class="eyebrow">NEW ANALYSIS</p><h2>Analyze a thermal image</h2></div><span class="step-badge">01 / 01</span></div>
+    <form id="analysis-form">
+      <label class="image-upload">Choose thermal image<input id="thermal" type="file" name="thermal_image" accept=".jpg,.jpeg,.png" required></label>
+      <input type="hidden" name="tmin" value="33.6"><input type="hidden" name="tmax" value="62.6"><input type="hidden" name="corners" id="corners" value="{}">
+      <div class="canvas-wrap"><canvas id="canvas" width="640" height="400"></canvas><p>Optional: click four panel corners for perspective correction.</p></div>
+      <button>Analyze image <span>→</span></button>
+    </form>
+  </section>
+  <section id="result" class="card hidden"></section>
+  {% elif page == "history" %}
+  <section class="page-intro"><p class="eyebrow">ARCHIVE</p><h2>Inspection history</h2><p>Open any saved analysis to review its exact detector result and annotated image.</p></section>
+  <section class="card"><div class="section-heading"><h2>Saved inspections</h2><label class="compact-label">Panel<select id="history-panel"><option value="">All panels</option>{% for p in panels %}<option value="{{p.id}}">{{p.name}}</option>{% endfor %}</select></label></div>
+    <div id="history">{% for a in analyses %}<div class="history-row"><button class="history-item" data-id="{{a.id}}"><span><strong>#{{a.id}} · {{a.thermal_filename}}</strong><small>{{a.created_at}}</small></span><strong class="history-status {{'history-faulty' if a.fault_count else 'history-healthy'}}">{{'Fault detected' if a.fault_count else 'No fault'}}</strong></button></div>{% else %}<p class="empty-state">No saved analyses yet.</p>{% endfor %}</div>
+  </section><section id="result" class="card hidden"></section>
+  {% elif page == "about" %}
+  <section class="about-hero">
+    <p class="eyebrow">ABOUT PV FAULT ANALYZER</p>
+    <h2>Thermal intelligence for photovoltaic inspection</h2>
+    <p>A focused, local platform for identifying panel faults, analysing electrical performance, and maintaining inspection records.</p>
+  </section>
+
+  <section class="about-intro card">
+    <div>
+      <p class="eyebrow">OVERVIEW</p>
+      <h2>One complete inspection workflow</h2>
+    </div>
+    <p>Upload a thermal image, select the panel area when needed, and review the detected hot or cold cells. Optional J-V data adds electrical metrics and a clear comparison with healthy reference values.</p>
+  </section>
+
+  <section class="about-layout">
+    <article class="card platform-card">
+      <p class="eyebrow">PLATFORM CAPABILITIES</p>
+      <h2>What the system provides</h2>
+      <div class="capability-list">
+        <div><span>01</span><div><h3>Thermal fault detection</h3><p>Maps the image onto a 12×12 cell grid and identifies abnormal temperatures using robust statistical thresholds.</p></div></div>
+        <div><span>02</span><div><h3>Panel perspective correction</h3><p>Uses four selected corner points to align the panel before thermal analysis.</p></div></div>
+        <div><span>03</span><div><h3>J-V electrical analysis</h3><p>Calculates Voc, Isc, Pmpp, Vmp, Imp, fill factor, I-V curves, and P-V curves.</p></div></div>
+        <div><span>04</span><div><h3>Healthy and faulty comparison</h3><p>Estimates power loss and presents two analyses side by side with annotated images.</p></div></div>
+        <div><span>05</span><div><h3>Saved inspection history</h3><p>Stores panel details, thermal results, electrical measurements, and timestamps in a local SQLite database.</p></div></div>
+      </div>
+    </article>
+
+    <aside class="developer-card card">
+      <p class="eyebrow">PROJECT DEVELOPER</p>
+      <h2>Dibakor Roy Dipro</h2>
+      <p class="developer-summary">Electrical and Electronic Engineering</p>
+      <dl class="developer-details">
+        <div><dt>Institution</dt><dd>University of Chittagong</dd></div>
+        <div><dt>Department</dt><dd>Electrical and Electronic Engineering</dd></div>
+        <div><dt>Project</dt><dd>PV Fault Analyzer</dd></div>
+        <div><dt>Application</dt><dd>Version 2.0.0</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="process-card card">
+    <div>
+      <p class="eyebrow">PROCESS</p>
+      <h2>How an inspection works</h2>
+    </div>
+    <ol class="process-list">
+      <li><strong>Upload</strong><span>Add a thermal image and optional J-V data.</span></li>
+      <li><strong>Align</strong><span>Set the colour-bar range and panel corners.</span></li>
+      <li><strong>Analyse</strong><span>Detect faulty cells and calculate electrical metrics.</span></li>
+      <li><strong>Review</strong><span>Save, compare, and revisit the inspection.</span></li>
+    </ol>
+  </section>
+  {% else %}
+  <section class="page-intro"><p class="eyebrow">SIDE-BY-SIDE REVIEW</p><h2>Compare inspections</h2><p>Select two saved analyses to compare fault locations, annotated images, and measured curves.</p></section>
+  <section class="card"><div class="section-heading"><h2>Choose two analyses</h2><span class="step-badge">02 SELECTED</span></div><div id="history" class="compare-picker">{% for a in analyses %}<label class="history-row"><input type="checkbox" class="compare-check" value="{{a.id}}"><button class="history-item" data-id="{{a.id}}"><span><strong>#{{a.id}} · {{a.thermal_filename}}</strong><small>{{a.created_at}}</small></span><strong class="history-status {{'history-faulty' if a.fault_count else 'history-healthy'}}">{{'Fault detected' if a.fault_count else 'No fault'}}</strong></button></label>{% else %}<p class="empty-state">No saved analyses yet.</p>{% endfor %}</div><button id="compare">Compare selected <span>→</span></button></section>
+  <section id="result" class="card hidden"></section>
+  {% endif %}
+</main>
+<dialog id="panel-dialog"><form id="panel-form" method="dialog"><h2>Create panel</h2><input name="name" placeholder="Panel name" required><input name="description" placeholder="Description"><button>Create</button></form></dialog>
+<footer><a href="/about">Dibakor Roy Dipro</a> · EEE · University of Chittagong</footer>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script><script src="/static/app.js"></script>
+</body></html>
